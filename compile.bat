@@ -18,6 +18,6 @@ echo.
 echo 运行游戏...
 echo.
 
-java -cp out com.ruinsexplorer.Main
+java -Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -cp out com.ruinsexplorer.Main
 
 pause

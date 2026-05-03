@@ -5,11 +5,35 @@ import com.ruinsexplorer.gui.GameWindow;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
 public class Main {
     public static void main(String[] args) {
+        System.setProperty("file.encoding", "UTF-8");
+        System.setProperty("sun.stdout.encoding", "UTF-8");
+        System.setProperty("sun.stderr.encoding", "UTF-8");
+        
+        try {
+            System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8.name()));
+            System.setErr(new PrintStream(System.err, true, StandardCharsets.UTF_8.name()));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            Font font = new Font("Microsoft YaHei", Font.PLAIN, 12);
+            UIManager.put("Button.font", font);
+            UIManager.put("Label.font", font);
+            UIManager.put("TextField.font", font);
+            UIManager.put("TextArea.font", font);
+            UIManager.put("ComboBox.font", font);
+            UIManager.put("List.font", font);
+            UIManager.put("Table.font", font);
+            UIManager.put("TitledBorder.font", font);
+            UIManager.put("OptionPane.font", font);
+            UIManager.put("Panel.font", font);
         } catch (Exception e) {
             e.printStackTrace();
         }
