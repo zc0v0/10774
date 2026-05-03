@@ -38,8 +38,8 @@ public class StatusPanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         Border border = BorderFactory.createLineBorder(new Color(100, 100, 100));
-        Border titledBorder = BorderFactory.createTitledBorder(border, "相机状态", 
-            0, 0, new Font("Arial", Font.BOLD, 12), Color.WHITE);
+        Border titledBorder = BorderFactory.createTitledBorder(border, "\u76f8\u673a\u72b6\u6001", 
+            0, 0, FontManager.getTitleFont(), Color.WHITE);
         setBorder(titledBorder);
 
         add(createFloorPanel());
@@ -58,22 +58,22 @@ public class StatusPanel extends JPanel {
     }
 
     private JPanel createFloorPanel() {
-        JPanel panel = createSubPanel("当前楼层");
+        JPanel panel = createSubPanel("\u5f53\u524d\u697c\u5c42");
         
         floorLabel = new JLabel();
         floorLabel.setForeground(Color.WHITE);
-        floorLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        floorLabel.setFont(FontManager.getFont(Font.BOLD, 16f));
         panel.add(floorLabel);
         
         return panel;
     }
 
     private JPanel createShutterLifePanel() {
-        JPanel panel = createSubPanel("快门寿命");
+        JPanel panel = createSubPanel("\u5feb\u95e8\u5bff\u547d");
 
         shutterLifeLabel = new JLabel();
         shutterLifeLabel.setForeground(Color.WHITE);
-        shutterLifeLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+        shutterLifeLabel.setFont(FontManager.getDefaultFont());
 
         shutterLifeBar = new JProgressBar(0, 1000);
         shutterLifeBar.setStringPainted(true);
@@ -88,15 +88,15 @@ public class StatusPanel extends JPanel {
     }
 
     private JPanel createLevelPanel() {
-        JPanel panel = createSubPanel("等级");
+        JPanel panel = createSubPanel("\u7b49\u7ea7");
 
         levelLabel = new JLabel();
         levelLabel.setForeground(Color.WHITE);
-        levelLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        levelLabel.setFont(FontManager.getFont(Font.BOLD, 14f));
 
         expLabel = new JLabel();
         expLabel.setForeground(Color.LIGHT_GRAY);
-        expLabel.setFont(new Font("Arial", Font.PLAIN, 10));
+        expLabel.setFont(FontManager.getFont(Font.PLAIN, 10f));
 
         panel.add(levelLabel);
         panel.add(Box.createVerticalStrut(2));
@@ -106,27 +106,27 @@ public class StatusPanel extends JPanel {
     }
 
     private JPanel createCameraSettingsPanel() {
-        JPanel panel = createSubPanel("相机设置");
+        JPanel panel = createSubPanel("\u76f8\u673a\u8bbe\u7f6e");
         panel.setLayout(new GridLayout(2, 1, 5, 5));
 
         JPanel aperturePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         aperturePanel.setOpaque(false);
-        JLabel apertureTitle = new JLabel("光圈: ");
+        JLabel apertureTitle = new JLabel("\u5149\u5708: ");
         apertureTitle.setForeground(Color.LIGHT_GRAY);
         aperturePanel.add(apertureTitle);
         apertureLabel = new JLabel();
         apertureLabel.setForeground(new Color(100, 200, 255));
-        apertureLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        apertureLabel.setFont(FontManager.getFont(Font.BOLD, 12f));
         aperturePanel.add(apertureLabel);
 
         JPanel focalPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         focalPanel.setOpaque(false);
-        JLabel focalTitle = new JLabel("焦段: ");
+        JLabel focalTitle = new JLabel("\u7126\u6bb5: ");
         focalTitle.setForeground(Color.LIGHT_GRAY);
         focalPanel.add(focalTitle);
         focalLabel = new JLabel();
         focalLabel.setForeground(new Color(255, 200, 100));
-        focalLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        focalLabel.setFont(FontManager.getFont(Font.BOLD, 12f));
         focalPanel.add(focalLabel);
 
         panel.add(aperturePanel);
@@ -136,18 +136,18 @@ public class StatusPanel extends JPanel {
     }
 
     private JPanel createKeysPanel() {
-        JPanel panel = createSubPanel("钥匙");
+        JPanel panel = createSubPanel("\u94a5\u5319");
 
         keysLabel = new JLabel();
         keysLabel.setForeground(Color.WHITE);
-        keysLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        keysLabel.setFont(FontManager.getFont(Font.BOLD, 12f));
         panel.add(keysLabel);
 
         return panel;
     }
 
     private JPanel createFiltersPanel() {
-        JPanel panel = createSubPanel("滤镜库存");
+        JPanel panel = createSubPanel("\u6ee4\u955c\u5e93\u5b58");
         panel.setLayout(new BorderLayout());
 
         filtersPanel = new JPanel();
@@ -166,20 +166,20 @@ public class StatusPanel extends JPanel {
     }
 
     private JPanel createHelpPanel() {
-        JPanel panel = createSubPanel("操作说明");
+        JPanel panel = createSubPanel("\u64cd\u4f5c\u8bf4\u660e");
         panel.setLayout(new GridLayout(0, 1, 2, 2));
 
         String[] controls = {
-            "↑↓←→ 或 WASD: 移动",
-            "R: 重新开始游戏",
-            "接触怪物: 自动战斗",
-            "拾取物品: 走到物品上"
+            "\u2191\u2193\u2190\u2192 \u6216 WASD: \u79fb\u52a8",
+            "R: \u91cd\u65b0\u5f00\u59cb\u6e38\u620f",
+            "\u63a5\u89e6\u602a\u7269: \u81ea\u52a8\u6218\u6597",
+            "\u62fe\u53d6\u7269\u54c1: \u8d70\u5230\u7269\u54c1\u4e0a"
         };
 
         for (String control : controls) {
             JLabel label = new JLabel(control);
             label.setForeground(Color.LIGHT_GRAY);
-            label.setFont(new Font("Arial", Font.PLAIN, 9));
+            label.setFont(FontManager.getFont(Font.PLAIN, 9f));
             panel.add(label);
         }
 
@@ -195,7 +195,7 @@ public class StatusPanel extends JPanel {
         if (title != null && !title.isEmpty()) {
             JLabel titleLabel = new JLabel(title);
             titleLabel.setForeground(new Color(150, 150, 150));
-            titleLabel.setFont(new Font("Arial", Font.BOLD, 10));
+            titleLabel.setFont(FontManager.getFont(Font.BOLD, 10f));
             titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
             panel.add(titleLabel);
             panel.add(Box.createVerticalStrut(3));
@@ -207,13 +207,13 @@ public class StatusPanel extends JPanel {
     public void updateStatus() {
         Player player = gameEngine.getPlayer();
 
-        floorLabel.setText("第 " + gameEngine.getCurrentFloor() + " / " + GameMap.MAX_FLOORS + " 层");
+        floorLabel.setText("\u7b2c " + gameEngine.getCurrentFloor() + " / " + GameMap.MAX_FLOORS + " \u5c42");
 
         int shutterLife = player.getShutterLife();
         int maxShutterLife = player.getMaxShutterLife();
         double shutterPercent = (double) shutterLife / maxShutterLife * 100;
 
-        shutterLifeLabel.setText(shutterLife + " / " + maxShutterLife + " 次");
+        shutterLifeLabel.setText(shutterLife + " / " + maxShutterLife + " \u6b21");
         shutterLifeBar.setMaximum(maxShutterLife);
         shutterLifeBar.setValue(shutterLife);
 
@@ -225,14 +225,14 @@ public class StatusPanel extends JPanel {
             shutterLifeBar.setForeground(COLOR_SHUTTER_DANGER);
         }
 
-        levelLabel.setText("等级 " + player.getLevel());
+        levelLabel.setText("\u7b49\u7ea7 " + player.getLevel());
         int expNeeded = player.getLevel() * 100;
-        expLabel.setText("经验: " + player.getExperience() + " / " + expNeeded);
+        expLabel.setText("\u7ecf\u9a8c: " + player.getExperience() + " / " + expNeeded);
 
         apertureLabel.setText(String.format("%.1f", player.getCurrentAperture()));
         focalLabel.setText(String.format("%.0f mm", player.getCurrentFocalLength()));
 
-        keysLabel.setText("钥匙数量: " + player.getKeys());
+        keysLabel.setText("\u94a5\u5319\u6570\u91cf: " + player.getKeys());
 
         updateFiltersPanel(player);
     }
@@ -243,9 +243,9 @@ public class StatusPanel extends JPanel {
         Map<Filter.FilterType, Integer> filters = player.getFilters();
         
         if (filters.isEmpty()) {
-            JLabel noFilters = new JLabel("(无滤镜)");
+            JLabel noFilters = new JLabel("(\u65e0\u6ee4\u955c)");
             noFilters.setForeground(Color.GRAY);
-            noFilters.setFont(new Font("Arial", Font.ITALIC, 10));
+            noFilters.setFont(FontManager.getFont(Font.ITALIC, 10f));
             filtersPanel.add(noFilters);
         } else {
             for (Map.Entry<Filter.FilterType, Integer> entry : filters.entrySet()) {
@@ -257,11 +257,11 @@ public class StatusPanel extends JPanel {
 
                 JLabel iconLabel = new JLabel(getFilterIcon(type));
                 iconLabel.setForeground(getFilterColor(type));
-                iconLabel.setFont(new Font("Arial", Font.BOLD, 12));
+                iconLabel.setFont(FontManager.getFont(Font.BOLD, 12f));
 
                 JLabel nameLabel = new JLabel(type.getName() + " x" + count);
                 nameLabel.setForeground(Color.WHITE);
-                nameLabel.setFont(new Font("Arial", Font.PLAIN, 10));
+                nameLabel.setFont(FontManager.getFont(Font.PLAIN, 10f));
 
                 filterRow.add(iconLabel);
                 filterRow.add(nameLabel);
@@ -276,17 +276,17 @@ public class StatusPanel extends JPanel {
     private String getFilterIcon(Filter.FilterType type) {
         switch (type) {
             case ND:
-                return "◉";
+                return "\u25c9";
             case LOW_LIGHT:
-                return "☀";
+                return "\u2600";
             case POLARIZER:
-                return "◎";
+                return "\u25ce";
             case COLOR_CORRECTION:
-                return "♦";
+                return "\u2666";
             case SOFT_FOCUS:
-                return "○";
+                return "\u25cb";
             default:
-                return "●";
+                return "\u25cf";
         }
     }
 

@@ -4,6 +4,8 @@ import com.ruinsexplorer.entities.Monster;
 import com.ruinsexplorer.items.Filter;
 import com.ruinsexplorer.items.Item;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class GameMap {
@@ -14,11 +16,13 @@ public class GameMap {
     private Tile[][] tiles;
     private int floorNumber;
     private Random random;
+    private List<Filter.FilterType> placedFilterDoorTypes;
 
     public GameMap(int floorNumber) {
         this.floorNumber = floorNumber;
         this.random = new Random();
         this.tiles = new Tile[MAP_WIDTH][MAP_HEIGHT];
+        this.placedFilterDoorTypes = new ArrayList<>();
         generateMap();
     }
 
@@ -29,24 +33,18 @@ public class GameMap {
             }
         }
 
-        generateRoomsAndCorridors();
-        placeStartPosition();
+        generateMainCorridors();
+        generateRooms();
+        ensureConnectivity();
         placeStairs();
+        placeFilterDoors();
+        placeKeysAndFilters();
         placeMonsters();
         placeItems();
         placeDoors();
-        placeFilterDoors();
     }
 
-    private void generateRoomsAndCorridors() {
-        for (int x = 1; x < MAP_WIDTH - 1; x++) {
-            for (int y = 1; y < MAP_HEIGHT - 1; y++) {
-                if (random.nextDouble() < 0.7) {
-                    tiles[x][y] = new Tile(Tile.TileType.FLOOR);
-                }
-            }
-        }
-
+    private void generateMainCorridors() {
         for (int x = 1; x < MAP_WIDTH - 1; x++) {
             tiles[x][7] = new Tile(Tile.TileType.FLOOR);
         }
@@ -54,41 +52,233 @@ public class GameMap {
         for (int y = 1; y < MAP_HEIGHT - 1; y++) {
             tiles[7][y] = new Tile(Tile.TileType.FLOOR);
         }
+
+        for (int x = 1; x <= 7; x++) {
+            tiles[x][1] = new Tile(Tile.TileType.FLOOR);
+            tiles[x][2] = new Tile(Tile.TileType.FLOOR);
+        }
+        for (int y = 1; y <= 7; y++) {
+            tiles[1][y] = new Tile(Tile.TileType.FLOOR);
+            tiles[2][y] = new Tile(Tile.TileType.FLOOR);
+        }
+
+        for (int x = 7; x < MAP_WIDTH - 1; x++) {
+            tiles[x][MAP_HEIGHT - 2] = new Tile(Tile.TileType.FLOOR);
+            tiles[x][MAP_HEIGHT - 3] = new Tile(Tile.TileType.FLOOR);
+        }
+        for (int y = 7; y < MAP_HEIGHT - 1; y++) {
+            tiles[MAP_WIDTH - 2][y] = new Tile(Tile.TileType.FLOOR);
+            tiles[MAP_WIDTH - 3][y] = new Tile(Tile.TileType.FLOOR);
+        }
     }
 
-    private void placeStartPosition() {
-        tiles[1][1] = new Tile(Tile.TileType.FLOOR);
-        tiles[1][2] = new Tile(Tile.TileType.FLOOR);
-        tiles[2][1] = new Tile(Tile.TileType.FLOOR);
+    private void generateRooms() {
+        int roomCount = 3 + floorNumber;
+        
+        for (int i = 0; i < roomCount; i++) {
+            int roomX = random.nextInt(MAP_WIDTH - 6) + 2;
+            int roomY = random.nextInt(MAP_HEIGHT - 6) + 2;
+            int roomWidth = random.nextInt(3) + 2;
+            int roomHeight = random.nextInt(3) + 2;
+
+            for (int x = roomX; x < Math.min(roomX + roomWidth, MAP_WIDTH - 1); x++) {
+                for (int y = roomY; y < Math.min(roomY + roomHeight, MAP_HEIGHT - 1); y++) {
+                    tiles[x][y] = new Tile(Tile.TileType.FLOOR);
+                }
+            }
+
+            connectRoomToCorridor(roomX, roomY, roomWidth, roomHeight);
+        }
+    }
+
+    private void connectRoomToCorridor(int roomX, int roomY, int roomWidth, int roomHeight) {
+        int centerX = roomX + roomWidth / 2;
+        int centerY = roomY + roomHeight / 2;
+
+        if (random.nextBoolean()) {
+            int corridorY = (centerY < 7) ? 7 : (centerY > 7) ? 7 : centerY;
+            for (int y = Math.min(centerY, corridorY); y <= Math.max(centerY, corridorY); y++) {
+                if (tiles[centerX][y].getType() == Tile.TileType.WALL) {
+                    tiles[centerX][y] = new Tile(Tile.TileType.FLOOR);
+                }
+            }
+        } else {
+            int corridorX = (centerX < 7) ? 7 : (centerX > 7) ? 7 : centerX;
+            for (int x = Math.min(centerX, corridorX); x <= Math.max(centerX, corridorX); x++) {
+                if (tiles[x][centerY].getType() == Tile.TileType.WALL) {
+                    tiles[x][centerY] = new Tile(Tile.TileType.FLOOR);
+                }
+            }
+        }
+    }
+
+    private void ensureConnectivity() {
+        boolean[][] visited = new boolean[MAP_WIDTH][MAP_HEIGHT];
+        floodFill(1, 1, visited);
+
+        for (int x = 1; x < MAP_WIDTH - 1; x++) {
+            for (int y = 1; y < MAP_HEIGHT - 1; y++) {
+                if (tiles[x][y].getType() == Tile.TileType.FLOOR && !visited[x][y]) {
+                    connectToVisited(x, y, visited);
+                }
+            }
+        }
+    }
+
+    private void floodFill(int startX, int startY, boolean[][] visited) {
+        if (!isValidPosition(startX, startY)) return;
+        if (visited[startX][startY]) return;
+        if (tiles[startX][startY].getType() != Tile.TileType.FLOOR) return;
+
+        visited[startX][startY] = true;
+
+        floodFill(startX + 1, startY, visited);
+        floodFill(startX - 1, startY, visited);
+        floodFill(startX, startY + 1, visited);
+        floodFill(startX, startY - 1, visited);
+    }
+
+    private void connectToVisited(int x, int y, boolean[][] visited) {
+        int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        
+        for (int dist = 1; dist < MAP_WIDTH; dist++) {
+            for (int[] dir : directions) {
+                int checkX = x + dir[0] * dist;
+                int checkY = y + dir[1] * dist;
+                
+                if (isValidPosition(checkX, checkY) && visited[checkX][checkY]) {
+                    if (dir[0] != 0) {
+                        int start = Math.min(x, checkX);
+                        int end = Math.max(x, checkX);
+                        for (int cx = start; cx <= end; cx++) {
+                            if (tiles[cx][y].getType() == Tile.TileType.WALL) {
+                                tiles[cx][y] = new Tile(Tile.TileType.FLOOR);
+                            }
+                            visited[cx][y] = true;
+                        }
+                    } else {
+                        int start = Math.min(y, checkY);
+                        int end = Math.max(y, checkY);
+                        for (int cy = start; cy <= end; cy++) {
+                            if (tiles[x][cy].getType() == Tile.TileType.WALL) {
+                                tiles[x][cy] = new Tile(Tile.TileType.FLOOR);
+                            }
+                            visited[x][cy] = true;
+                        }
+                    }
+                    return;
+                }
+            }
+        }
     }
 
     private void placeStairs() {
         int stairsX = MAP_WIDTH - 2;
         int stairsY = MAP_HEIGHT - 2;
         tiles[stairsX][stairsY] = new Tile(Tile.TileType.STAIRS);
-        tiles[stairsX - 1][stairsY] = new Tile(Tile.TileType.FLOOR);
-        tiles[stairsX][stairsY - 1] = new Tile(Tile.TileType.FLOOR);
     }
 
-    private void placeMonsters() {
-        int monsterCount = 3 + floorNumber * 2;
-        int placed = 0;
+    private void placeFilterDoors() {
+        if (floorNumber >= 2) {
+            int filterDoorCount = floorNumber - 1;
+            int placed = 0;
 
-        while (placed < monsterCount) {
+            Filter.FilterType[] filterTypes = {
+                Filter.FilterType.ND,
+                Filter.FilterType.LOW_LIGHT,
+                Filter.FilterType.POLARIZER,
+                Filter.FilterType.COLOR_CORRECTION
+            };
+
+            int attempts = 0;
+            while (placed < filterDoorCount && attempts < 100) {
+                int x = random.nextInt(MAP_WIDTH - 4) + 2;
+                int y = random.nextInt(MAP_HEIGHT - 4) + 2;
+
+                if (tiles[x][y].getType() == Tile.TileType.FLOOR && isGoodDoorPosition(x, y)) {
+                    Filter.FilterType filterType = filterTypes[placed % filterTypes.length];
+                    tiles[x][y] = new Tile(Tile.TileType.FILTER_DOOR, filterType);
+                    placedFilterDoorTypes.add(filterType);
+                    placed++;
+                }
+                attempts++;
+            }
+        }
+    }
+
+    private void placeKeysAndFilters() {
+        int keyCount = 2 + floorNumber;
+        int keysPlaced = 0;
+        int attempts = 0;
+
+        while (keysPlaced < keyCount && attempts < 100) {
             int x = random.nextInt(MAP_WIDTH - 2) + 1;
             int y = random.nextInt(MAP_HEIGHT - 2) + 1;
 
-            if (tiles[x][y].getType() == Tile.TileType.FLOOR && !(x <= 2 && y <= 2)) {
+            if (tiles[x][y].getType() == Tile.TileType.FLOOR && !(x <= 3 && y <= 3)) {
+                tiles[x][y] = new Tile(Tile.TileType.ITEM, Item.createKey());
+                keysPlaced++;
+            }
+            attempts++;
+        }
+
+        for (Filter.FilterType filterType : placedFilterDoorTypes) {
+            boolean filterPlaced = false;
+            attempts = 0;
+            
+            while (!filterPlaced && attempts < 100) {
+                int x = random.nextInt(MAP_WIDTH - 2) + 1;
+                int y = random.nextInt(MAP_HEIGHT - 2) + 1;
+
+                if (tiles[x][y].getType() == Tile.TileType.FLOOR && !(x <= 3 && y <= 3)) {
+                    Filter filter;
+                    switch (filterType) {
+                        case ND:
+                            filter = Filter.createNDFilter();
+                            break;
+                        case LOW_LIGHT:
+                            filter = Filter.createLowLightFilter();
+                            break;
+                        case POLARIZER:
+                            filter = Filter.createPolarizerFilter();
+                            break;
+                        case COLOR_CORRECTION:
+                            filter = Filter.createColorCorrectionFilter();
+                            break;
+                        default:
+                            filter = Filter.createNDFilter();
+                    }
+                    tiles[x][y] = new Tile(Tile.TileType.ITEM, filter);
+                    filterPlaced = true;
+                }
+                attempts++;
+            }
+        }
+    }
+
+    private void placeMonsters() {
+        int monsterCount = 2 + floorNumber;
+        int placed = 0;
+        int attempts = 0;
+
+        while (placed < monsterCount && attempts < 100) {
+            int x = random.nextInt(MAP_WIDTH - 2) + 1;
+            int y = random.nextInt(MAP_HEIGHT - 2) + 1;
+
+            if (tiles[x][y].getType() == Tile.TileType.FLOOR && !(x <= 3 && y <= 3)) {
                 Monster monster = getRandomMonster();
                 tiles[x][y] = new Tile(Tile.TileType.MONSTER, monster);
                 placed++;
             }
+            attempts++;
         }
 
         if (floorNumber == MAX_FLOORS) {
-            int bossX = MAP_WIDTH - 3;
-            int bossY = MAP_HEIGHT - 3;
-            tiles[bossX][bossY] = new Tile(Tile.TileType.MONSTER, Monster.createBossMonster());
+            int bossX = MAP_WIDTH - 4;
+            int bossY = MAP_HEIGHT - 4;
+            if (tiles[bossX][bossY].getType() == Tile.TileType.FLOOR) {
+                tiles[bossX][bossY] = new Tile(Tile.TileType.MONSTER, Monster.createBossMonster());
+            }
         }
     }
 
@@ -111,93 +301,66 @@ public class GameMap {
     }
 
     private void placeItems() {
-        int itemCount = 4 + floorNumber;
+        int itemCount = 2 + floorNumber;
         int placed = 0;
+        int attempts = 0;
 
-        while (placed < itemCount) {
+        while (placed < itemCount && attempts < 100) {
             int x = random.nextInt(MAP_WIDTH - 2) + 1;
             int y = random.nextInt(MAP_HEIGHT - 2) + 1;
 
             if (tiles[x][y].getType() == Tile.TileType.FLOOR) {
-                Item item = getRandomItem();
+                Item item = getRandomUsefulItem();
                 tiles[x][y] = new Tile(Tile.TileType.ITEM, item);
                 placed++;
             }
+            attempts++;
         }
     }
 
-    private Item getRandomItem() {
-        int roll = random.nextInt(10);
+    private Item getRandomUsefulItem() {
+        int roll = random.nextInt(6);
         switch (roll) {
             case 0:
-                return Item.createKey();
             case 1:
-            case 2:
                 return Item.createShutterRepair(50 + random.nextInt(100));
+            case 2:
             case 3:
-            case 4:
                 return Item.createApertureUpgrade(5 + random.nextInt(10));
+            case 4:
             case 5:
-            case 6:
                 return Item.createFocalUpgrade(10 + random.nextInt(20));
-            case 7:
-                return Filter.createNDFilter();
-            case 8:
-                return Filter.createLowLightFilter();
-            case 9:
-                return Filter.createPolarizerFilter();
             default:
-                return Item.createKey();
+                return Item.createShutterRepair(50);
         }
     }
 
     private void placeDoors() {
-        int doorCount = 2 + floorNumber;
+        if (floorNumber == 1) return;
+        
+        int doorCount = floorNumber - 1;
         int placed = 0;
+        int attempts = 0;
 
-        while (placed < doorCount) {
-            int x = random.nextInt(MAP_WIDTH - 2) + 1;
-            int y = random.nextInt(MAP_HEIGHT - 2) + 1;
+        while (placed < doorCount && attempts < 100) {
+            int x = random.nextInt(MAP_WIDTH - 4) + 2;
+            int y = random.nextInt(MAP_HEIGHT - 4) + 2;
 
-            if (tiles[x][y].getType() == Tile.TileType.FLOOR && hasAdjacentWall(x, y)) {
+            if (tiles[x][y].getType() == Tile.TileType.FLOOR && isGoodDoorPosition(x, y)) {
                 tiles[x][y] = new Tile(Tile.TileType.DOOR);
                 placed++;
             }
+            attempts++;
         }
     }
 
-    private void placeFilterDoors() {
-        if (floorNumber >= 2) {
-            int filterDoorCount = floorNumber - 1;
-            int placed = 0;
+    private boolean isGoodDoorPosition(int x, int y) {
+        boolean wallLeft = x > 0 && tiles[x - 1][y].getType() == Tile.TileType.WALL;
+        boolean wallRight = x < MAP_WIDTH - 1 && tiles[x + 1][y].getType() == Tile.TileType.WALL;
+        boolean wallUp = y > 0 && tiles[x][y - 1].getType() == Tile.TileType.WALL;
+        boolean wallDown = y < MAP_HEIGHT - 1 && tiles[x][y + 1].getType() == Tile.TileType.WALL;
 
-            Filter.FilterType[] filterTypes = {
-                Filter.FilterType.ND,
-                Filter.FilterType.LOW_LIGHT,
-                Filter.FilterType.POLARIZER,
-                Filter.FilterType.COLOR_CORRECTION
-            };
-
-            while (placed < filterDoorCount) {
-                int x = random.nextInt(MAP_WIDTH - 2) + 1;
-                int y = random.nextInt(MAP_HEIGHT - 2) + 1;
-
-                if (tiles[x][y].getType() == Tile.TileType.FLOOR && hasAdjacentWall(x, y)) {
-                    Filter.FilterType filterType = filterTypes[random.nextInt(filterTypes.length)];
-                    tiles[x][y] = new Tile(Tile.TileType.FILTER_DOOR, filterType);
-                    placed++;
-                }
-            }
-        }
-    }
-
-    private boolean hasAdjacentWall(int x, int y) {
-        int wallCount = 0;
-        if (x > 0 && tiles[x - 1][y].getType() == Tile.TileType.WALL) wallCount++;
-        if (x < MAP_WIDTH - 1 && tiles[x + 1][y].getType() == Tile.TileType.WALL) wallCount++;
-        if (y > 0 && tiles[x][y - 1].getType() == Tile.TileType.WALL) wallCount++;
-        if (y < MAP_HEIGHT - 1 && tiles[x][y + 1].getType() == Tile.TileType.WALL) wallCount++;
-        return wallCount >= 2;
+        return (wallLeft && wallRight) || (wallUp && wallDown);
     }
 
     public Tile getTile(int x, int y) {

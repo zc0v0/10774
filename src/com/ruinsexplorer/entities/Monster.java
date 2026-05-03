@@ -93,41 +93,41 @@ public class Monster {
     public String getLightTypeDescription() {
         switch (lightType) {
             case EXTREME_BRIGHT:
-                return "强光";
+                return "\u5f3a\u5149";
             case EXTREME_DARK:
-                return "暗区";
+                return "\u6697\u533a";
             case GLARE:
-                return "眩光";
+                return "\u7729\u5149";
             case COLOR_SHIFT:
-                return "色偏";
+                return "\u8272\u504f";
             case NORMAL:
-                return "普通";
+                return "\u666e\u901a";
             default:
-                return "未知";
+                return "\u672a\u77e5";
         }
     }
 
     public static Monster createWeakMonster() {
-        return new Monster("快门幽灵", 50, 1.0, LightType.NORMAL, 20);
+        return new Monster("\u5feb\u95e8\u5e7d\u7075", 50, 1.0, LightType.NORMAL, 20);
     }
 
     public static Monster createBrightMonster() {
-        return new Monster("闪光掠食者", 80, 2.0, LightType.EXTREME_BRIGHT, 40);
+        return new Monster("\u95ea\u5149\u63a0\u98df\u8005", 80, 2.0, LightType.EXTREME_BRIGHT, 40);
     }
 
     public static Monster createDarkMonster() {
-        return new Monster("暗角潜伏者", 80, 0.5, LightType.EXTREME_DARK, 40);
+        return new Monster("\u6697\u89d2\u6f5c\u4f0f\u8005", 80, 0.5, LightType.EXTREME_DARK, 40);
     }
 
     public static Monster createGlareMonster() {
-        return new Monster("眩光畸变体", 100, 1.5, LightType.GLARE, 60);
+        return new Monster("\u7729\u5149\u7578\u53d8\u4f53", 100, 1.5, LightType.GLARE, 60);
     }
 
     public static Monster createColorShiftMonster() {
-        return new Monster("色彩扭曲者", 120, 1.2, LightType.COLOR_SHIFT, 80);
+        return new Monster("\u8272\u5f69\u626d\u66f2\u8005", 120, 1.2, LightType.COLOR_SHIFT, 80);
     }
 
     public static Monster createBossMonster() {
-        return new Monster("废墟守护者", 300, 2.5, LightType.GLARE, 200);
+        return new Monster("\u5e9f\u589f\u5b88\u62a4\u8005", 300, 2.5, LightType.GLARE, 200);
     }
 }

@@ -50,7 +50,7 @@ public class GameWindow extends JFrame {
         statusPanel.updateStatus();
         messagePanel.updateMessages();
         
-        setTitle("废墟探险摄影 - 第" + gameEngine.getCurrentFloor() + "层");
+        setTitle("\u5e9f\u589f\u63a2\u9669\u6444\u5f71 - \u7b2c" + gameEngine.getCurrentFloor() + "\u5c42");
         
         if (gameEngine.isGameOver()) {
             showGameOver();
@@ -62,20 +62,20 @@ public class GameWindow extends JFrame {
     private void showGameOver() {
         int option = JOptionPane.showOptionDialog(
             this,
-            "快门寿命耗尽！游戏结束。\n是否重新开始？",
-            "游戏结束",
+            "\u5feb\u95e8\u5bff\u547d\u8017\u5c3d\uff01\u6e38\u620f\u7ed3\u675f\u3002\n\u662f\u5426\u91cd\u65b0\u5f00\u59cb\uff1f",
+            "\u6e38\u620f\u7ed3\u675f",
             JOptionPane.YES_NO_OPTION,
             JOptionPane.ERROR_MESSAGE,
             null,
-            new String[]{"重新开始", "退出"},
-            "重新开始"
+            new String[]{"\u91cd\u65b0\u5f00\u59cb", "\u9000\u51fa"},
+            "\u91cd\u65b0\u5f00\u59cb"
         );
         
         if (option == JOptionPane.YES_OPTION) {
             gameEngine.restartGame();
             updateUI();
             messagePanel.clearMessages();
-            messagePanel.addMessage("游戏重新开始！祝你好运！");
+            messagePanel.addMessage("\u6e38\u620f\u91cd\u65b0\u5f00\u59cb\uff01\u795d\u4f60\u597d\u8fd0\uff01");
         } else {
             System.exit(0);
         }
@@ -84,20 +84,20 @@ public class GameWindow extends JFrame {
     private void showGameWon() {
         int option = JOptionPane.showOptionDialog(
             this,
-            "恭喜你成功探险了所有废墟！\n快门寿命剩余：" + gameEngine.getPlayer().getShutterLife() + "\n是否再玩一次？",
-            "游戏胜利！",
+            "\u606d\u559c\u4f60\u6210\u529f\u63a2\u9669\u4e86\u6240\u6709\u5e9f\u589f\uff01\n\u5feb\u95e8\u5bff\u547d\u5269\u4f59\uff1a" + gameEngine.getPlayer().getShutterLife() + "\n\u662f\u5426\u518d\u73a9\u4e00\u6b21\uff1f",
+            "\u6e38\u620f\u80dc\u5229\uff01",
             JOptionPane.YES_NO_OPTION,
             JOptionPane.INFORMATION_MESSAGE,
             null,
-            new String[]{"再玩一次", "退出"},
-            "再玩一次"
+            new String[]{"\u518d\u73a9\u4e00\u6b21", "\u9000\u51fa"},
+            "\u518d\u73a9\u4e00\u6b21"
         );
         
         if (option == JOptionPane.YES_OPTION) {
             gameEngine.restartGame();
             updateUI();
             messagePanel.clearMessages();
-            messagePanel.addMessage("新的探险开始了！");
+            messagePanel.addMessage("\u65b0\u7684\u63a2\u9669\u5f00\u59cb\u4e86\uff01");
         } else {
             System.exit(0);
         }

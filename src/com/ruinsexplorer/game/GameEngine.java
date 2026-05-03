@@ -111,7 +111,7 @@ public class GameEngine {
         int shutterCost = calculateShutterCost(player, monster);
         
         if (player.getShutterLife() <= shutterCost) {
-            return new CombatResult(false, "快门寿命不足！");
+            return new CombatResult(false, "\u5feb\u95e8\u5bff\u547d\u4e0d\u8db3\uff01");
         }
 
         int damage = calculateDamage(player, monster);
@@ -119,7 +119,7 @@ public class GameEngine {
         player.useShutter(shutterCost);
 
         if (monster.isDead()) {
-            return new CombatResult(true, "击败了" + monster.getName() + "！消耗快门寿命：" + shutterCost);
+            return new CombatResult(true, "\u51fb\u8d25\u4e86" + monster.getName() + "\uff01\u6d88\u8017\u5feb\u95e8\u5bff\u547d\uff1a" + shutterCost);
         } else {
             return combat(player, monster);
         }

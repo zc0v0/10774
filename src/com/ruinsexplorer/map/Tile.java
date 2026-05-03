@@ -104,21 +104,21 @@ public class Tile {
     public String getDescription() {
         switch (type) {
             case FLOOR:
-                return "废墟地板";
+                return "\u5e9f\u589f\u5730\u677f";
             case WALL:
-                return "破损的墙壁";
+                return "\u7834\u635f\u7684\u5899\u58c1";
             case DOOR:
-                return "普通门（需要钥匙）";
+                return "\u666e\u901a\u95e8\uff08\u9700\u8981\u94a5\u5319\uff09";
             case FILTER_DOOR:
-                return "滤镜屏障（需要" + (requiredFilter != null ? requiredFilter.getName() : "特殊滤镜") + "）";
+                return "\u6ee4\u955c\u5c4f\u969c\uff08\u9700\u8981" + (requiredFilter != null ? requiredFilter.getName() : "\u7279\u6b8a\u6ee4\u955c") + "\uff09";
             case STAIRS:
-                return "通往下一层的楼梯";
+                return "\u901a\u5f80\u4e0b\u4e00\u5c42\u7684\u697c\u68af";
             case ITEM:
-                return item != null ? item.getName() : "空地板";
+                return item != null ? item.getName() : "\u7a7a\u5730\u677f";
             case MONSTER:
-                return monster != null ? monster.getName() : "空地板";
+                return monster != null ? monster.getName() : "\u7a7a\u5730\u677f";
             default:
-                return "未知区域";
+                return "\u672a\u77e5\u533a\u57df";
         }
     }
 }

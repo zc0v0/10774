@@ -4,11 +4,11 @@ public class Filter extends Item {
     private FilterType filterType;
 
     public enum FilterType {
-        ND("ND滤镜", "中和强光", Item.ItemType.FILTER),
-        LOW_LIGHT("低光滤镜", "增强暗区可见度", Item.ItemType.FILTER),
-        POLARIZER("偏振镜", "消除眩光", Item.ItemType.FILTER),
-        COLOR_CORRECTION("色彩校正镜", "纠正色偏", Item.ItemType.FILTER),
-        SOFT_FOCUS("柔光镜", "柔化光线", Item.ItemType.FILTER);
+        ND("ND\u6ee4\u955c", "\u4e2d\u548c\u5f3a\u5149", Item.ItemType.FILTER),
+        LOW_LIGHT("\u4f4e\u5149\u6ee4\u955c", "\u589e\u5f3a\u6697\u533a\u53ef\u89c1\u5ea6", Item.ItemType.FILTER),
+        POLARIZER("\u504f\u632f\u955c", "\u6d88\u9664\u7729\u5149", Item.ItemType.FILTER),
+        COLOR_CORRECTION("\u8272\u5f69\u6821\u6b63\u955c", "\u7ea0\u6b63\u8272\u504f", Item.ItemType.FILTER),
+        SOFT_FOCUS("\u67d4\u5149\u955c", "\u67d4\u5316\u5149\u7ebf", Item.ItemType.FILTER);
 
         private final String name;
         private final String description;
